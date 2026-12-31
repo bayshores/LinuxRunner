@@ -547,6 +547,13 @@ static void configureGuestHostAlias(void) {
 
 #ifdef LINUXRUNNER
     LRBootEvent("application delegate initialized");
+    // Set up from a Mac: `devicectl device process launch -e '{"LINUXRUNNER_SAVE_MEMORY_MB":"8192"}'`
+    // saves the Linux memory setting for every later start and leaves safe mode.
+    NSInteger savedMemoryMB = [NSProcessInfo.processInfo.environment[@"LINUXRUNNER_SAVE_MEMORY_MB"] integerValue];
+    if (savedMemoryMB >= 512 && savedMemoryMB <= 8192) {
+        [defaults setInteger:savedMemoryMB forKey:LRSystemMemoryMBKey];
+        [LRRuntimeBridge clearSafeMode];
+    }
     [LRRuntimeBridge prepareRecoveryAtLaunch];
     if (![LRRuntimeBridge autoStart]) { LRBootEvent("runtime auto start OFF: native workspace available before boot"); return YES; }
     [self startLinuxRuntime];
